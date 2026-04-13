@@ -27,11 +27,17 @@ final class AppCoordinator {
             seedName: result.name,
             apiClient: environment.apiClient
         )
+        
+        viewModel.onFavoriteUpdated = { [weak self] updatedDetail in self?.updateResult(with: updatedDetail) }
+        
         let viewController = NameDetailViewController(viewModel: viewModel)
 
-        // INTERVIEW TODO:
-        // Once favorite mutations are implemented, decide how to propagate the
-        // updated state back into the results screen.
         navigationController.pushViewController(viewController, animated: true)
     }
+    
+    private func updateResult(with detail: NameDetail) {
+        guard let sparkVC = navigationController.viewControllers.first as? NameSparkViewController else { return }
+        sparkVC.viewModel.updateFavoriteState(id: detail.id, isFavorite: detail.isFavorite)
+    }
+    
 }

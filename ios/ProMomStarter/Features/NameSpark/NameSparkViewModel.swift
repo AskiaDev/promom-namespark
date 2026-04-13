@@ -21,6 +21,7 @@ final class NameSparkViewModel {
     private(set) var state = State()
 
     private let apiClient: NameSparkAPIClientProtocol
+    private var currentSearchTask: Task<Void, Never>?
 
     init(apiClient: NameSparkAPIClientProtocol) {
         self.apiClient = apiClient
@@ -75,13 +76,49 @@ final class NameSparkViewModel {
     }
 
     func findNames() {
-        // INTERVIEW TODO:
-        // Build a request from the selected filters, call the backend search
-        // route, and make loading/error/empty states explicit. This is also a
-        // good place to decide how you want to handle overlapping searches.
-        _ = apiClient
-        state.hasPerformedSearch = true
-        state.errorMessage = "Starter shell only. Implement the NameSpark search flow."
+        
+        guard isFindButtonEnabled else { return }
+        
+        state.isLoading = true
+        state.errorMessage = nil
         delegate?.nameSparkViewModelDidUpdate(self)
+        
+        currentSearchTask?.cancel()
+        currentSearchTask = Task {
+            do {
+                let req = NameSparkSearchRequest(gender: state.selectedGender, origins: Array(state.selectedOrigins), startingLetter: state.startingLetter.isEmpty ? nil : state.startingLetter, limit: nil
+                )
+                let results = try await apiClient.search(request: req)
+                guard !Task.isCancelled else { return }
+                
+                state.results = results
+                state.hasPerformedSearch = true
+                state.isLoading = false
+                delegate?.nameSparkViewModelDidUpdate(self)
+            } catch {
+                guard !Task.isCancelled else { return }
+                state.results = []
+                state.hasPerformedSearch = true
+                state.isLoading = false
+                state.errorMessage = "Search failed. Check your connection."
+                delegate?.nameSparkViewModelDidUpdate(self)
+            }
+        }
+        
+    }
+    
+    
+    func updateFavoriteState(id: String, isFavorite: Bool) {
+    guard let index = state.results.firstIndex(where: { $0.id == id }) else { return }
+      state.results[index] = NameSearchResult(
+          id: state.results[index].id,
+          name: state.results[index].name,
+          meaning: state.results[index].meaning,
+          gender: state.results[index].gender,
+          origin: state.results[index].origin,
+          matchScore: state.results[index].matchScore,
+          isFavorite: isFavorite
+      )
+      delegate?.nameSparkViewModelDidUpdate(self)
     }
 }

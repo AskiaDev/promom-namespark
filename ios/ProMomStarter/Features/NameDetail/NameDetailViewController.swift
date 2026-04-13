@@ -148,13 +148,12 @@ final class NameDetailViewController: UIViewController {
     }
 
     private func render() {
-        // INTERVIEW TODO:
-        // Tighten the loading, error, and favorite-button behavior here. The
-        // starter intentionally leaves the detail UX unfinished.
+
         if viewModel.state.isLoading || viewModel.state.isSaving {
             loadingIndicator.startAnimating()
         } else {
             loadingIndicator.stopAnimating()
+            scrollView.isHidden = viewModel.state.detail == nil
         }
 
         if let detail = viewModel.state.detail {
@@ -167,6 +166,7 @@ final class NameDetailViewController: UIViewController {
             popularityLabel.text = detail.popularity
             insightLabel.text = detail.insight
             favoriteButton.setPromomTitle(detail.isFavorite ? "Saved to favorites" : "Save to favorites")
+            favoriteButton.applyPromomButtonStyle(detail.isFavorite ? .primary : .secondary)
         } else {
             genderLabel.text = nil
             originLabel.text = nil
