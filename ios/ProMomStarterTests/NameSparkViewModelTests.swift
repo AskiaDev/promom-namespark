@@ -20,18 +20,37 @@ final class NameSparkViewModelTests: XCTestCase {
         viewModel.toggleOrigin(.arabic)
         XCTAssertTrue(viewModel.state.selectedOrigins.isEmpty)
     }
+    
+    func testUpdateFavoriteStateUpdatesMatchingResult() async {
+          let mock = MockNameSparkAPIClient()
+          mock.searchResults = [
+              NameSearchResult(id: "ayla", name: "Ayla", meaning: "Moonlight", gender: .girl, origin: .arabic, matchScore: 40, isFavorite: false)
+          ]
+          let viewModel = NameSparkViewModel(apiClient: mock)
+                                       
+          viewModel.setGender(at: 1)
+          viewModel.findNames()
+                                                                                                                                                     
+          try? await Task.sleep(nanoseconds: 100_000_000)
+                                                                                                                                                     
+          viewModel.updateFavoriteState(id: "ayla", isFavorite: true)
+                                                                                                                                                     
+          XCTAssertEqual(viewModel.state.results.first?.isFavorite, true)
+      }
 }
 
 private final class MockNameSparkAPIClient: NameSparkAPIClientProtocol {
-    func search(request: NameSparkSearchRequest) async throws -> [NameSearchResult] {
-        []
-    }
+  var searchResults: [NameSearchResult] = []
 
-    func fetchDetail(id: String) async throws -> NameDetail {
-        fatalError("Not needed for this test")
-    }
+  func search(request: NameSparkSearchRequest) async throws -> [NameSearchResult] {
+      searchResults
+  }
 
-    func updateFavorite(id: String, isFavorite: Bool) async throws -> NameDetail {
-        fatalError("Not needed for this test")
-    }
+  func fetchDetail(id: String) async throws -> NameDetail {
+      fatalError("Not needed for this test")
+  }
+
+  func updateFavorite(id: String, isFavorite: Bool) async throws -> NameDetail {
+      fatalError("Not needed for this test")
+  }
 }

@@ -4,7 +4,7 @@ import UIKit
 final class NameSparkViewController: UIViewController {
     var onSelectResult: ((NameSearchResult) -> Void)?
 
-    private let viewModel: NameSparkViewModel
+    let viewModel: NameSparkViewModel
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let loadingIndicator = UIActivityIndicatorView(style: .medium)
