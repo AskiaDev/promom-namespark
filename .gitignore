@@ -1,0 +1,25 @@
+# macOS
+.DS_Store
+
+backend/node_modules/
+backend/dist/
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Xcode build
+ios/build/
+ios/DerivedData/
+
+# Xcode user-specific
+ios/*.xcodeproj/xcuserdata/
+ios/*.xcodeproj/project.xcworkspace/xcuserdata/
+ios/*.xcworkspace/xcuserdata/
+
+# CocoaPods / SPM
+ios/Pods/
+ios/.build/
+
+*.swp
+*.swo
+*~
